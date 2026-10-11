@@ -3,7 +3,7 @@ from typing import Any
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from app.services import story
+from app.services import story, story_gen
 
 router = APIRouter(prefix="/story", tags=["soal cerita"])
 
@@ -32,3 +32,15 @@ class StoryRequest(BaseModel):
 def interpret(req: StoryRequest) -> dict[str, Any]:
     """Terjemahkan soal cerita menjadi varian + input solver (tanpa menyelesaikan soal)."""
     return story.interpret(req.text, req.page_title, req.module, [v.model_dump() for v in req.variants], req.page_path)
+
+
+class GenerateRequest(BaseModel):
+    variants: list[str] = Field(min_length=1, max_length=40)
+    variant_id: str | None = None
+    seed: int | None = Field(default=None, ge=0, le=10**9)
+
+
+@router.post("/generate")
+def generate(req: GenerateRequest) -> dict[str, Any]:
+    """Buat soal cerita acak untuk salah satu varian halaman (diutamakan varian yang sedang dibuka)."""
+    return story_gen.generate(req.variants, req.variant_id, req.seed)

@@ -64,6 +64,12 @@ ANOVA, regresi/korelasi, dan statistik deskriptif. Data yang tidak ditemukan dil
 soal yang salah halaman diberi tautan ke halaman yang tepat. Bila `ANTHROPIC_API_KEY` kebetulan diatur, Claude
 dicoba lebih dulu dan otomatis kembali ke mesin aturan jika gagal (opsional).
 
+Tombol **“Buat soal cerita acak”** membuat soal latihan baru berbahasa Indonesia untuk metode yang sedang dibuka
+(`POST /api/story/generate`, `backend/app/services/story_gen.py`): 34 jenis soal — LP (maks/min, Big-M, dua fase,
+dual simpleks, bilangan bulat), transportasi, penugasan, antrian, EOQ, uji hipotesis, ANOVA, regresi, distribusi,
+CPM, rute terpendek, Markov, analisis keputusan, knapsack, dan peramalan — dengan tema dan angka acak yang selalu
+layak diselesaikan. Tes memastikan setiap soal acak bisa diterjemahkan kembali dan diselesaikan solver.
+
 ## Desain
 
 Antarmuka memakai **Dea Saka Kurnia Putra Design System**: ink hampir hitam di atas paper off-white, satu aksen

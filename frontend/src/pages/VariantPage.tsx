@@ -141,6 +141,7 @@ export function VariantPage({ config }: { config: VariantPageConfig }) {
           label: v.label,
           fields: v.fields.filter((f) => !f.virtual).map((f) => ({ key: f.key, label: f.label, type: f.type })),
         }))}
+        currentVariant={variant.id}
         onApply={applyStory}
         result={story?.result ?? null}
       />

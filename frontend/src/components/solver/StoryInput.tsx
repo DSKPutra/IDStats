@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenText, Loader2, Wand2 } from 'lucide-react'
+import { ArrowRight, BookOpenText, Dices, Loader2, Wand2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
@@ -28,18 +28,40 @@ interface Props {
   pageTitle: string
   module: string
   variants: StoryVariant[]
+  /** Varian yang sedang dibuka — diutamakan saat membuat soal acak. */
+  currentVariant?: string
   /** Terapkan hasil terjemahan ke formulir dan hitung. */
   onApply: (result: StoryResult, text: string) => void
   result: StoryResult | null
 }
 
 /** Input berbentuk soal cerita: teks diterjemahkan menjadi isian formulir, lalu dihitung solver IDStats. */
-export function StoryInput({ pageTitle, module, variants, onApply, result }: Props) {
+export function StoryInput({ pageTitle, module, variants, currentVariant, onApply, result }: Props) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const location = useLocation()
+  const [generating, setGenerating] = useState(false)
+  const [generatedFor, setGeneratedFor] = useState<string | null>(null)
+
+  const generate = async () => {
+    setGenerating(true)
+    setError(null)
+    try {
+      const res = await postJson<{ variant_id: string; text: string; seed: number }>('/story/generate', {
+        variants: variants.map((v) => v.id),
+        variant_id: currentVariant,
+      })
+      setText(res.text)
+      setGeneratedFor(variants.find((v) => v.id === res.variant_id)?.label ?? res.variant_id)
+      setOpen(true)
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Gagal membuat soal cerita.')
+    } finally {
+      setGenerating(false)
+    }
+  }
 
   const submit = async () => {
     setLoading(true)
@@ -77,7 +99,10 @@ export function StoryInput({ pageTitle, module, variants, onApply, result }: Pro
               className="min-h-36 font-sans"
               placeholder="Tempel soal cerita di sini, mis. “Sebuah pabrik memproduksi meja dan kursi. Setiap meja memberi laba Rp30.000 …”"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value)
+                setGeneratedFor(null)
+              }}
             />
           </label>
           <p className="text-xs text-muted-foreground">
@@ -86,9 +111,18 @@ export function StoryInput({ pageTitle, module, variants, onApply, result }: Pro
             akun atau API key. Data yang tidak ditemukan akan ditandai agar Anda lengkapi; periksa kembali hasilnya.
           </p>
           {error && <p role="alert" className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
-          <div>
+          {generatedFor && (
+            <p className="text-xs text-muted-foreground">
+              Soal acak untuk metode <span className="font-medium text-strong">{generatedFor}</span>. Coba kerjakan sendiri dulu,
+              lalu klik “Terjemahkan &amp; hitung” untuk melihat persamaan dan pembahasannya.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
             <Button onClick={submit} disabled={loading || text.trim().length < 15}>
               {loading ? <Loader2 className="animate-spin" /> : <Wand2 />} Terjemahkan &amp; hitung
+            </Button>
+            <Button variant="outline" onClick={generate} disabled={generating}>
+              {generating ? <Loader2 className="animate-spin" /> : <Dices />} Buat soal cerita acak
             </Button>
           </div>
         </div>

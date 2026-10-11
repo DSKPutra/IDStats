@@ -155,6 +155,7 @@ DOMAINS: list[tuple[str, str, str]] = [
 
 IP_VARIANTS = {"branch-and-bound", "mip", "binary-formulation"}
 # field yang punya nilai bawaan wajar / pelengkap — tidak dihitung sebagai “belum ditemukan”
+OPTIONAL_PAIRS = {("interior-point", "alpha"), ("parametric", "theta_max")}
 OPTIONAL_KEYS = {
     "predict",
     "future_x",
@@ -490,6 +491,7 @@ def _fill_variant(ctx: Ctx, module: str, v: dict[str, Any]) -> dict[str, Any]:
             f["type"] in ESSENTIAL_TYPES
             and top in example
             and f["key"] not in OPTIONAL_KEYS
+            and (vid, f["key"]) not in OPTIONAL_PAIRS
             and "opsional" not in f.get("label", "").lower()
             and f["key"]
             not in (

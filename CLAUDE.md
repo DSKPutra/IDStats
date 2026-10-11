@@ -38,6 +38,8 @@
   `fill.py` pengisi field per kunci, `__init__.py` pemilihan varian + saran halaman). Claude (`story_llm.py`) hanya
   dipakai bila `ANTHROPIC_API_KEY` ada. Tambah pola soal baru → tambahkan kasus di `tests/test_story_rules.py`;
   `tests/story_pages.json` harus sinkron dengan konfigurasi halaman (dijaga `src/test/configs.test.ts`).
+- Soal cerita acak: `app/services/story_gen.py` (`GENERATORS[id_varian]`) → `POST /api/story/generate`. Templat baru wajib
+  lolos `tests/test_story_gen.py` (soal → penerjemah → solver).
 - Panggil API lewat `lib/api.ts` (`solve`, `getExample`). Semua teks UI dalam Bahasa Indonesia,
   istilah teknis asli dalam kurung.
 - Desain mengikuti **Dea Saka Kurnia Putra Design System**: token asli di `src/styles/dskp/` dipetakan ke token

@@ -385,12 +385,30 @@ _SERVER_WORDS = r"server|pelayan|kasir|loket|teller|petugas|saluran|mekanik|mont
 
 
 def servers(ctx: Ctx) -> int | None:
-    m = re.search(
-        rf"\b(\d+|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|seorang|sebuah)\s+(?:orang\s+|buah\s+|unit\s+)?(?:{_SERVER_WORDS})\b",
-        ctx.lower,
-    )
-    if m:
-        return _num_or_word(m.group(1))
+    found = [
+        _num_or_word(m.group(1))
+        for m in re.finditer(
+            rf"\b(\d+|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|seorang|sebuah)\s+(?:orang\s+|buah\s+|unit\s+)?(?:{_SERVER_WORDS})\b",
+            ctx.lower,
+        )
+    ]
+    # “sebuah tempat cuci … terdapat dua tempat cuci” → jumlah eksplisit (bukan “sebuah/seorang”) diutamakan
+    explicit = [
+        n
+        for n, m in zip(
+            found,
+            re.finditer(
+                rf"\b(\d+|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|seorang|sebuah)\s+(?:orang\s+|buah\s+|unit\s+)?(?:{_SERVER_WORDS})\b",
+                ctx.lower,
+            ),
+            strict=True,
+        )
+        if m.group(1) not in ("sebuah", "seorang")
+    ]
+    if explicit:
+        return explicit[0]
+    if found:
+        return found[0]
     m = re.search(rf"(?:{_SERVER_WORDS})\s+(?:sebanyak|berjumlah|ada)\s+(\d+|satu|dua|tiga|empat|lima)", ctx.lower)
     if m:
         return _num_or_word(m.group(1))

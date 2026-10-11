@@ -2029,5 +2029,272 @@
     ]
    }
   ]
+ },
+ "Uji Non-parametrik": {
+  "module": "stats",
+  "title": "Uji Non-parametrik (Nonparametric Tests)",
+  "variants": [
+   {
+    "id": "mann-whitney",
+    "label": "Mann-Whitney U",
+    "fields": [
+     {
+      "key": "x",
+      "type": "numbers",
+      "label": "Sampel 1"
+     },
+     {
+      "key": "y",
+      "type": "numbers",
+      "label": "Sampel 2"
+     },
+     {
+      "key": "alternative",
+      "type": "alternative",
+      "label": "Arah uji (hipotesis alternatif)"
+     },
+     {
+      "key": "alpha",
+      "type": "alpha",
+      "label": "Taraf signifikansi α"
+     }
+    ]
+   },
+   {
+    "id": "wilcoxon",
+    "label": "Wilcoxon signed-rank",
+    "fields": [
+     {
+      "key": "x",
+      "type": "numbers",
+      "label": "Pengukuran 1 (mis. sebelum)"
+     },
+     {
+      "key": "y",
+      "type": "numbers",
+      "label": "Pengukuran 2 (opsional)"
+     },
+     {
+      "key": "mu0",
+      "type": "number",
+      "label": "Median hipotesis μ₀ (uji satu sampel)"
+     },
+     {
+      "key": "alternative",
+      "type": "alternative",
+      "label": "Arah uji (hipotesis alternatif)"
+     },
+     {
+      "key": "alpha",
+      "type": "alpha",
+      "label": "Taraf signifikansi α"
+     }
+    ]
+   },
+   {
+    "id": "kruskal-wallis",
+    "label": "Kruskal-Wallis",
+    "fields": [
+     {
+      "key": "groups",
+      "type": "groups",
+      "label": "Data per kelompok"
+     },
+     {
+      "key": "alpha",
+      "type": "alpha",
+      "label": "Taraf signifikansi α"
+     }
+    ]
+   }
+  ]
+ },
+ "Uji Normalitas": {
+  "module": "stats",
+  "title": "Uji Normalitas (Normality Tests)",
+  "variants": [
+   {
+    "id": "shapiro-wilk",
+    "label": "Shapiro-Wilk",
+    "fields": [
+     {
+      "key": "data",
+      "type": "numbers",
+      "label": "Data sampel"
+     },
+     {
+      "key": "alpha",
+      "type": "alpha",
+      "label": "Taraf signifikansi α"
+     }
+    ]
+   },
+   {
+    "id": "kolmogorov-smirnov",
+    "label": "Kolmogorov-Smirnov",
+    "fields": [
+     {
+      "key": "data",
+      "type": "numbers",
+      "label": "Data sampel"
+     },
+     {
+      "key": "mean",
+      "type": "number",
+      "label": "μ (opsional)"
+     },
+     {
+      "key": "sd",
+      "type": "number",
+      "label": "σ (opsional)"
+     },
+     {
+      "key": "alpha",
+      "type": "alpha",
+      "label": "Taraf signifikansi α"
+     }
+    ]
+   }
+  ]
+ },
+ "Simpleks Direvisi": {
+  "module": "or",
+  "title": "Simpleks Direvisi (Revised Simplex, Bab 5)",
+  "variants": [
+   {
+    "id": "revised-simplex",
+    "label": "Simpleks direvisi",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     }
+    ]
+   }
+  ]
+ },
+ "Dualitas": {
+  "module": "or",
+  "title": "Dualitas & Analisis Sensitivitas (Bab 6)",
+  "variants": [
+   {
+    "id": "duality",
+    "label": "Dual & sensitivitas",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     },
+     {
+      "key": "what_if_rhs",
+      "type": "numbers",
+      "label": "What-if: ruas kanan baru (opsional)"
+     },
+     {
+      "key": "what_if_obj",
+      "type": "numbers",
+      "label": "What-if: koefisien tujuan baru (opsional)"
+     }
+    ]
+   }
+  ]
+ },
+ "Algoritma LP Lain": {
+  "module": "or",
+  "title": "Algoritma LP Lain (Bab 7)",
+  "variants": [
+   {
+    "id": "dual-simplex",
+    "label": "Dual simpleks",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     }
+    ]
+   },
+   {
+    "id": "parametric",
+    "label": "LP parametrik",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     },
+     {
+      "key": "kind",
+      "type": "select",
+      "label": "Yang berubah"
+     },
+     {
+      "key": "direction",
+      "type": "numbers",
+      "label": "Vektor arah α"
+     },
+     {
+      "key": "theta_max",
+      "type": "number",
+      "label": "θ maksimum"
+     }
+    ]
+   },
+   {
+    "id": "upper-bound",
+    "label": "Teknik batas atas",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     }
+    ]
+   },
+   {
+    "id": "interior-point",
+    "label": "Titik interior",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     },
+     {
+      "key": "start",
+      "type": "numbers",
+      "label": "Titik awal (opsional)"
+     },
+     {
+      "key": "alpha",
+      "type": "number",
+      "label": "Ukuran langkah α"
+     }
+    ]
+   },
+   {
+    "id": "goal-programming",
+    "label": "Goal programming",
+    "fields": [
+     {
+      "key": "mode",
+      "type": "select",
+      "label": "Jenis"
+     },
+     {
+      "key": "goals",
+      "type": "textarea",
+      "label": "Tujuan (satu per baris)"
+     },
+     {
+      "key": "constraints",
+      "type": "textarea",
+      "label": "Kendala keras (opsional)"
+     }
+    ]
+   }
+  ]
  }
 }
