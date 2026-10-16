@@ -711,38 +711,6 @@
       "label": "Metode"
      }
     ]
-   },
-   {
-    "id": "big-m",
-    "label": "Big-M",
-    "fields": [
-     {
-      "key": "model",
-      "type": "textarea",
-      "label": "Model linear programming"
-     },
-     {
-      "key": "method",
-      "type": "select",
-      "label": "Metode"
-     }
-    ]
-   },
-   {
-    "id": "two-phase",
-    "label": "Dua Fase",
-    "fields": [
-     {
-      "key": "model",
-      "type": "textarea",
-      "label": "Model linear programming"
-     },
-     {
-      "key": "method",
-      "type": "select",
-      "label": "Metode"
-     }
-    ]
    }
   ]
  },
@@ -2292,6 +2260,114 @@
       "key": "constraints",
       "type": "textarea",
       "label": "Kendala keras (opsional)"
+     }
+    ]
+   }
+  ]
+ },
+ "Metode Big-M": {
+  "module": "or",
+  "title": "Metode Big-M (Bab 4.6)",
+  "variants": [
+   {
+    "id": "big-m",
+    "label": "Minimasi (≥, =)",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     },
+     {
+      "key": "method",
+      "type": "select",
+      "label": "Metode"
+     }
+    ]
+   },
+   {
+    "id": "big-m-max",
+    "label": "Maksimasi (=)",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     },
+     {
+      "key": "method",
+      "type": "select",
+      "label": "Metode"
+     }
+    ]
+   },
+   {
+    "id": "big-m-infeasible",
+    "label": "Tidak layak",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     },
+     {
+      "key": "method",
+      "type": "select",
+      "label": "Metode"
+     }
+    ]
+   }
+  ]
+ },
+ "Metode Dua Fase": {
+  "module": "or",
+  "title": "Metode Dua Fase (Two-Phase Method, Bab 4.6)",
+  "variants": [
+   {
+    "id": "two-phase",
+    "label": "Minimasi (≥, =)",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     },
+     {
+      "key": "method",
+      "type": "select",
+      "label": "Metode"
+     }
+    ]
+   },
+   {
+    "id": "two-phase-max",
+    "label": "Maksimasi (=)",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     },
+     {
+      "key": "method",
+      "type": "select",
+      "label": "Metode"
+     }
+    ]
+   },
+   {
+    "id": "two-phase-infeasible",
+    "label": "Tidak layak",
+    "fields": [
+     {
+      "key": "model",
+      "type": "textarea",
+      "label": "Model linear programming"
+     },
+     {
+      "key": "method",
+      "type": "select",
+      "label": "Metode"
      }
     ]
    }

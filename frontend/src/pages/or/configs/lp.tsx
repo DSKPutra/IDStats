@@ -1,3 +1,4 @@
+import type { FieldDef } from '@/components/form/fields'
 import type { VariantPageConfig } from '@/pages/VariantPage'
 import { Theory } from '@/pages/stats/configs/Theory'
 import { lpModelField } from './common'
@@ -47,12 +48,128 @@ const simplexTheory = (
 
 export const simplexConfig: VariantPageConfig = {
   title: 'Metode Simpleks (Simplex Method, Bab 4)',
-  subtitle: 'Tabel simpleks iterasi demi iterasi dengan pecahan eksak, Big-M, Dua Fase, dan analisis pasca-optimal.',
+  subtitle: 'Tabel simpleks iterasi demi iterasi dengan pecahan eksak dan analisis pasca-optimal. Kendala ≥ / = otomatis memakai Big-M (lihat juga halaman Big-M dan Dua Fase).',
   exampleModule: 'or',
   variants: [
     { id: 'simplex', label: 'Simpleks (≤)', endpoint: '/lp/simplex', fields: [lpModelField(), { key: 'method', label: 'Metode', type: 'select', default: 'auto', options: [{ value: 'auto', label: 'Otomatis' }, { value: 'bigm', label: 'Big-M' }, { value: 'twophase', label: 'Dua Fase' }] }], theory: simplexTheory },
-    { id: 'big-m', label: 'Big-M', endpoint: '/lp/simplex', fields: [lpModelField('min Z = 0.4x1 + 0.5x2\n0.3x1 + 0.1x2 <= 2.7\n0.5x1 + 0.5x2 = 6\n0.6x1 + 0.4x2 >= 6'), { key: 'method', label: 'Metode', type: 'select', default: 'bigm', options: [{ value: 'bigm', label: 'Big-M' }] }], theory: simplexTheory },
-    { id: 'two-phase', label: 'Dua Fase', endpoint: '/lp/simplex', fields: [lpModelField('min Z = 0.4x1 + 0.5x2\n0.3x1 + 0.1x2 <= 2.7\n0.5x1 + 0.5x2 = 6\n0.6x1 + 0.4x2 >= 6'), { key: 'method', label: 'Metode', type: 'select', default: 'twophase', options: [{ value: 'twophase', label: 'Dua Fase' }] }], theory: simplexTheory },
+  ],
+}
+
+const MARY = 'min Z = 0.4x1 + 0.5x2\n0.3x1 + 0.1x2 <= 2.7\n0.5x1 + 0.5x2 = 6\n0.6x1 + 0.4x2 >= 6'
+const WYNDOR_EQ = 'max Z = 3x1 + 5x2\nx1 <= 4\n2x2 <= 12\n3x1 + 2x2 = 18'
+const INFEASIBLE = 'max Z = 3x1 + 2x2\nx1 + x2 <= 2\n2x1 + 2x2 >= 8'
+const fixedMethod = (value: 'bigm' | 'twophase', label: string): FieldDef => ({
+  key: 'method',
+  label: 'Metode',
+  type: 'select',
+  default: value,
+  options: [{ value, label }],
+})
+
+const artificialTable = (
+  <table className="my-2 w-full text-sm">
+    <thead>
+      <tr className="border-b text-left">
+        <th className="py-1 pr-3 font-medium">Kendala</th>
+        <th className="py-1 pr-3 font-medium">Ditambah</th>
+        <th className="py-1 font-medium">Basis awal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr className="border-b">
+        <td className="py-1 pr-3">aᵢx ≤ bᵢ</td>
+        <td className="py-1 pr-3">+ slack sᵢ</td>
+        <td className="py-1">sᵢ</td>
+      </tr>
+      <tr className="border-b">
+        <td className="py-1 pr-3">aᵢx ≥ bᵢ</td>
+        <td className="py-1 pr-3">− surplus eᵢ + artifisial aᵢ</td>
+        <td className="py-1">aᵢ</td>
+      </tr>
+      <tr>
+        <td className="py-1 pr-3">aᵢx = bᵢ</td>
+        <td className="py-1 pr-3">+ artifisial aᵢ</td>
+        <td className="py-1">aᵢ</td>
+      </tr>
+    </tbody>
+  </table>
+)
+
+const bigMTheory = (
+  <Theory
+    formulas={[
+      String.raw`\max\; Z = \sum_j c_j x_j - M \sum_i a_i`,
+      String.raw`\min\; Z = \sum_j c_j x_j + M \sum_i a_i \;\Longleftrightarrow\; \max\; (-Z) = -\sum_j c_j x_j - M \sum_i a_i`,
+      String.raw`	ext{Baris 0 proper: } 	ext{baris 0} - M 	imes \sum_{i \in 	ext{artifisial}} 	ext{baris } i`,
+    ]}
+  >
+    <p>
+      Simpleks butuh solusi basis awal yang layak. Untuk kendala ≤ basis awalnya slack, tetapi kendala ≥ dan = tidak punya
+      variabel yang bisa langsung menjadi basis, sehingga ditambahkan <strong>variabel artifisial</strong> (variabel
+      “palsu” yang harus bernilai 0 pada solusi akhir):
+    </p>
+    {artificialTable}
+    <p>
+      <strong>Metode Big-M</strong> memberi setiap artifisial penalti M (bilangan positif sangat besar) di fungsi tujuan.
+      Selama masih ada aᵢ &gt; 0 nilai Z sangat buruk, sehingga simpleks otomatis mengeluarkan artifisial dari basis.
+      Karena artifisial berada di basis, baris 0 harus dibuat <em>proper</em> lebih dulu: kurangkan M × setiap baris
+      kendala yang memuat artifisial agar koefisien artifisial di baris 0 menjadi 0. Koefisien baris 0 lalu berbentuk
+      a + bM; variabel masuk dipilih dari bagian M lebih dulu.
+    </p>
+    <p>
+      Kesimpulan di tabel optimal: bila semua artifisial = 0 → solusi optimal masalah asli; bila masih ada artifisial
+      &gt; 0 di basis → masalah <strong>tidak layak (infeasible)</strong>. Kelemahan Big-M saat dihitung komputer: M yang
+      sangat besar menimbulkan galat pembulatan — IDStats menghindarinya dengan aritmetika simbolik a + bM yang eksak.
+    </p>
+  </Theory>
+)
+
+const twoPhaseTheory = (
+  <Theory
+    formulas={[
+      String.raw`	ext{Fase 1: } \min\; W = \sum_i a_i \quad 	ext{s.t. kendala asli + artifisial}`,
+      String.raw`W^* = 0 \Rightarrow 	ext{basis layak ditemukan} \qquad W^* > 0 \Rightarrow 	ext{infeasible}`,
+      String.raw`	ext{Fase 2: optimalkan } Z 	ext{ asli dari basis akhir Fase 1 (kolom artifisial dihapus)}`,
+    ]}
+  >
+    <p>
+      Seperti Big-M, kendala ≥ dan = diberi <strong>variabel artifisial</strong> agar tersedia basis awal:
+    </p>
+    {artificialTable}
+    <p>
+      <strong>Fase 1</strong> mengabaikan fungsi tujuan asli dan meminimumkan W = jumlah semua artifisial (dihitung
+      sebagai maks −W). Baris 0 dibuat proper dengan mengurangkan setiap baris artifisial. Bila Fase 1 berakhir dengan
+      W* = 0, semua artifisial bernilai nol dan basis akhirnya adalah solusi basis layak untuk masalah asli; bila W* &gt; 0,
+      masalah <strong>tidak layak</strong> dan Fase 2 tidak dijalankan.
+    </p>
+    <p>
+      <strong>Fase 2</strong> menghapus kolom artifisial (artifisial yang masih di basis dengan nilai 0 dikeluarkan lebih
+      dulu), mengganti baris 0 dengan fungsi tujuan asli, mengeliminasi variabel basis dari baris 0, lalu menjalankan
+      simpleks biasa sampai optimal. Hasil akhirnya sama dengan Big-M, tetapi tanpa bilangan M sehingga lebih stabil secara
+      numerik — inilah yang dipakai perangkat lunak LP komersial.
+    </p>
+  </Theory>
+)
+
+export const bigMConfig: VariantPageConfig = {
+  title: 'Metode Big-M (Bab 4.6)',
+  subtitle: 'Variabel artifisial berpenalti M untuk kendala ≥ dan =: fungsi tujuan Big-M, baris 0 proper, iterasi dengan koefisien a + bM, dan deteksi tidak layak.',
+  exampleModule: 'or',
+  variants: [
+    { id: 'big-m', label: 'Minimasi (≥, =)', description: 'Contoh terapi radiasi Mary: minimasi dengan kendala ≤, = dan ≥.', endpoint: '/lp/simplex', fields: [lpModelField(MARY, true), fixedMethod('bigm', 'Big-M')], theory: bigMTheory },
+    { id: 'big-m-max', label: 'Maksimasi (=)', description: 'Wyndor dengan kendala persamaan 3x1 + 2x2 = 18.', endpoint: '/lp/simplex', fields: [lpModelField(WYNDOR_EQ, true), fixedMethod('bigm', 'Big-M')], theory: bigMTheory },
+    { id: 'big-m-infeasible', label: 'Tidak layak', description: 'Kendala saling bertentangan: artifisial tetap positif di tabel optimal.', endpoint: '/lp/simplex', fields: [lpModelField(INFEASIBLE, true), fixedMethod('bigm', 'Big-M')], theory: bigMTheory },
+  ],
+}
+
+export const twoPhaseConfig: VariantPageConfig = {
+  title: 'Metode Dua Fase (Two-Phase Method, Bab 4.6)',
+  subtitle: 'Fase 1 meminimumkan jumlah variabel artifisial (W) untuk mencari basis layak; Fase 2 mengoptimalkan fungsi tujuan asli.',
+  exampleModule: 'or',
+  variants: [
+    { id: 'two-phase', label: 'Minimasi (≥, =)', description: 'Contoh terapi radiasi Mary: minimasi dengan kendala ≤, = dan ≥.', endpoint: '/lp/simplex', fields: [lpModelField(MARY, true), fixedMethod('twophase', 'Dua Fase')], theory: twoPhaseTheory },
+    { id: 'two-phase-max', label: 'Maksimasi (=)', description: 'Wyndor dengan kendala persamaan 3x1 + 2x2 = 18.', endpoint: '/lp/simplex', fields: [lpModelField(WYNDOR_EQ, true), fixedMethod('twophase', 'Dua Fase')], theory: twoPhaseTheory },
+    { id: 'two-phase-infeasible', label: 'Tidak layak', description: 'Fase 1 berakhir dengan W* > 0.', endpoint: '/lp/simplex', fields: [lpModelField(INFEASIBLE, true), fixedMethod('twophase', 'Dua Fase')], theory: twoPhaseTheory },
   ],
 }
 

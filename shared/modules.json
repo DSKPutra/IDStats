@@ -79,6 +79,18 @@
           "available": true
         },
         {
+          "id": "big-m",
+          "title": "Metode Big-M (Bab 4.6)",
+          "phase": 2,
+          "available": true
+        },
+        {
+          "id": "two-phase",
+          "title": "Metode Dua Fase (Two-Phase Method, Bab 4.6)",
+          "phase": 2,
+          "available": true
+        },
+        {
           "id": "revised-simplex",
           "title": "Simpleks Direvisi (Revised Simplex, Bab 5)",
           "phase": 2,

@@ -1,0 +1,9 @@
+{
+  "title": "Soal tak layak (infeasible)",
+  "description": "Fase 1 berakhir dengan W* > 0: variabel artifisial tidak dapat dinolkan sehingga masalah tidak memiliki solusi layak.",
+  "endpoint": "/lp/simplex",
+  "input": {
+    "model": "max Z = 3x1 + 2x2\nx1 + x2 <= 2\n2x1 + 2x2 >= 8",
+    "method": "twophase"
+  }
+}

@@ -298,3 +298,14 @@ def test_endpoint_tanpa_api_key(monkeypatch):
     assert res.status_code == 200
     body = res.json()
     assert body["engine"] == "aturan" and body["input"] == {"lam": 20, "mu": 25, "s": 1}
+
+
+def test_halaman_big_m_dan_dua_fase():
+    diet = LP_CASES["diet"][0]
+    out, res = run("Metode Big-M", diet)
+    assert out["variant_id"] in ("big-m", "big-m-max") and out["input"]["method"] == "bigm"
+    assert res["result"]["z"] == pytest.approx(5000 * 3.2 + 4000 * 2.4)
+    out, _ = run("Metode Dua Fase", diet)
+    assert out["input"]["method"] == "twophase"
+    out, _ = run("Metode Simpleks", diet + " Selesaikan dengan metode dua fase.")
+    assert out["input"]["method"] == "twophase"

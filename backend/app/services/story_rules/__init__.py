@@ -247,8 +247,18 @@ def _fill_variant(ctx: Ctx, module: str, v: dict[str, Any]) -> dict[str, Any]:
             body["model"] = res.model
             formulation = res.formulation
             notes += res.assumptions
-            if "method" in keys and vid == "simplex":
-                body["method"] = "auto"
+            if "method" in keys and vid.startswith("big-m"):
+                body["method"] = "bigm"
+            elif "method" in keys and vid.startswith("two-phase"):
+                body["method"] = "twophase"
+            elif "method" in keys and vid == "simplex":
+                body["method"] = (
+                    "bigm"
+                    if re.search(VARIANT_HINTS["big-m"], ctx.lower)
+                    else "twophase"
+                    if re.search(VARIANT_HINTS["two-phase"], ctx.lower)
+                    else "auto"
+                )
 
     # ---- proyek
     if "activities" in keys:

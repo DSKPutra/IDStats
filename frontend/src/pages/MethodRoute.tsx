@@ -33,6 +33,8 @@ const pages: Record<string, ComponentType> = {
   'or/or-intro': lazy(() => import('./or/OrIntro').then((m) => ({ default: m.OrIntroPage }))),
   'or/lp-graphical': variantPage(() => import('./or/configs/lp').then((m) => m.lpGraphicalConfig)),
   'or/simplex': variantPage(() => import('./or/configs/lp').then((m) => m.simplexConfig)),
+  'or/big-m': variantPage(() => import('./or/configs/lp').then((m) => m.bigMConfig)),
+  'or/two-phase': variantPage(() => import('./or/configs/lp').then((m) => m.twoPhaseConfig)),
   'or/revised-simplex': variantPage(() => import('./or/configs/lp').then((m) => m.revisedSimplexConfig)),
   'or/duality': variantPage(() => import('./or/configs/lp').then((m) => m.dualityConfig)),
   'or/lp-other': variantPage(() => import('./or/configs/lp').then((m) => m.lpOtherConfig)),

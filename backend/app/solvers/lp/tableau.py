@@ -260,8 +260,10 @@ def solve(model: LPModel, method: str = "auto", record: bool = True) -> SimplexO
         steps.append(
             Step(
                 title="Fase 1: minimumkan jumlah variabel artifisial",
-                explanation="Min W = Σ aᵢ (⇔ maks −W). Baris 0 dijadikan bentuk proper dengan mengurangkan setiap "
-                "persamaan yang memuat variabel artifisial.",
+                explanation="Fungsi tujuan asli disingkirkan sementara; fase 1 hanya mencari solusi layak dengan "
+                "meminimumkan jumlah variabel artifisial W (⇔ maks −W). Baris 0 dijadikan bentuk proper dengan "
+                "mengurangkan setiap persamaan yang memuat variabel artifisial, sehingga koefisien artifisial di baris 0 = 0.",
+                latex=phase1_latex(sf),
                 table=t.snapshot(),
             )
         )
@@ -275,6 +277,14 @@ def solve(model: LPModel, method: str = "auto", record: bool = True) -> SimplexO
                 )
             )
             return SimplexOutcome("infeasible", steps, t, method=method)
+        steps.append(
+            Step(
+                title="Fase 1 selesai: W* = 0",
+                explanation="Semua variabel artifisial bernilai 0, sehingga basis saat ini adalah solusi basis layak "
+                "untuk masalah asli. Lanjut ke Fase 2 dengan basis ini.",
+                latex=r"W^* = 0",
+            )
+        )
         _drive_out_artificials(t, steps)
         keep = [j for j, k in enumerate(sf.kinds) if k != "a"]
         _drop_columns(sf, keep)
@@ -297,6 +307,16 @@ def solve(model: LPModel, method: str = "auto", record: bool = True) -> SimplexO
             if method == "bigm"
             else "Solusi basis awal: semua variabel keputusan = 0, variabel slack = ruas kanan."
         )
+        if method == "bigm":
+            steps.append(
+                Step(
+                    title="Fungsi tujuan Big-M",
+                    explanation="M adalah bilangan positif yang sangat besar. Penalti M membuat solusi yang masih memuat "
+                    "variabel artifisial (aᵢ > 0) selalu lebih buruk, sehingga simpleks akan mengeluarkan semua artifisial "
+                    "dari basis bila masalahnya layak. Tabel bekerja dalam bentuk maksimasi.",
+                    latex=bigm_objective_latex(sf),
+                )
+            )
         steps.append(Step(title="Tabel simpleks awal", explanation=intro, table=t.snapshot()))
         status = t.run(steps, "Simpleks" if method == "simplex" else "Big-M")
 
@@ -385,6 +405,45 @@ def _drop_columns(sf: StandardForm, keep: list[int]) -> None:
     sf.var_map = {v: [(remap[j], s) for j, s in cols] for v, cols in sf.var_map.items()}
 
 
+def _latex_name(name: str) -> str:
+    nm = name.replace("⁺", "^+").replace("⁻", "^-").replace("′", "'")
+    if len(nm) > 1 and nm[1:].isdigit():
+        nm = f"{nm[0]}_{{{nm[1:]}}}"
+    return nm
+
+
+def _lin_latex(coefs: list[Fraction], names: list[str]) -> str:
+    from app.solvers.lp.numbers import latex_frac
+
+    parts: list[str] = []
+    for c, nm in zip(coefs, names, strict=True):
+        if c == 0:
+            continue
+        mag = "" if abs(c) == 1 else latex_frac(abs(c))
+        sign = ("-" if c < 0 else "") if not parts else (" - " if c < 0 else " + ")
+        parts.append(f"{sign}{mag}{_latex_name(nm)}")
+    return "".join(parts) or "0"
+
+
+def bigm_objective_latex(sf: StandardForm) -> str:
+    """Fungsi tujuan Big-M: artifisial diberi penalti M (maks: −M·aᵢ; min: +M·aᵢ ⇔ maks −Z)."""
+    dec = [j for j, k in enumerate(sf.kinds) if k not in ("a",)]
+    arts = " + ".join(_latex_name(sf.names[j]) for j in sf.artificial)
+    body = _lin_latex([sf.c[j] for j in dec], [sf.names[j] for j in dec])
+    if sf.sigma == 1:
+        return rf"\max\; Z = {body} - M\left({arts}\right)"
+    orig = _lin_latex([-sf.c[j] for j in dec], [sf.names[j] for j in dec])
+    return (
+        rf"\begin{{aligned}}&\min\; Z = {orig} + M\left({arts}\right)\\"
+        rf"&\Longleftrightarrow\; \max\; (-Z) = {body} - M\left({arts}\right)\end{{aligned}}"
+    )
+
+
+def phase1_latex(sf: StandardForm) -> str:
+    arts = [_latex_name(sf.names[j]) for j in sf.artificial]
+    return rf"\min\; W = {' + '.join(arts)} \;\Longleftrightarrow\; \max\; (-W) = " + " ".join(f"- {a}" for a in arts)
+
+
 def augmented_latex(sf: StandardForm) -> str:
     """Bentuk augmented sebelum iterasi (untuk langkah penjelasan)."""
     from app.solvers.lp.numbers import latex_frac
@@ -393,9 +452,7 @@ def augmented_latex(sf: StandardForm) -> str:
         if c == 0:
             return ""
         mag = "" if abs(c) == 1 else latex_frac(abs(c))
-        nm = name.replace("⁺", "^+").replace("⁻", "^-").replace("′", "'")
-        if len(nm) > 1 and nm[1:].isdigit():
-            nm = f"{nm[0]}_{{{nm[1:]}}}"
+        nm = _latex_name(name)
         sign = ("-" if c < 0 else "") if first else (" - " if c < 0 else " + ")
         return f"{sign}{mag}{nm}"
 
