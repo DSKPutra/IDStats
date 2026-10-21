@@ -1,7 +1,7 @@
 .PHONY: install dev backend frontend test lint build deploy
 
 install:
-	cd backend && uv venv -q .venv --python 3.11 && uv pip install --python .venv/bin/python -e ".[dev]"
+	cd backend && uv venv -q --allow-existing .venv --python 3.11 && uv pip install --python .venv/bin/python -e ".[dev]"
 	cd frontend && npm ci
 
 backend:
