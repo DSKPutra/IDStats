@@ -1,6 +1,6 @@
 # Dependensi runtime backend untuk Vercel (sinkron dengan backend/pyproject.toml).
 fastapi>=0.115
-pydantic>=2.7
+pydantic>=2.14.4
 numpy>=1.26
 scipy>=1.13
 scikit-learn>=1.5
