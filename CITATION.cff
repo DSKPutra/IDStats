@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "IDStats"
+abstract: "Kalkulator & modul belajar Statistika, Riset Operasi (Hillier & Lieberman), dan Optimasi ML — Modelling & Optimization, Universitas Pamulang"
+type: software
+authors:
+  - family-names: "Putra"
+    given-names: "Dea Saka Kurnia"
+    alias: "DSKPutra"
+repository-code: "https://github.com/DSKPutra/IDStats"
+url: "https://github.com/DSKPutra/IDStats"
